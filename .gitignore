@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+tools/frontend/node_modules/
+app/src/static/uploads/avatars/*
+app/src/static/uploads/portfolio/*
+app/src/static/uploads/posts/*
+app/src/static/uploads/resumes/cv_*
+!app/src/static/uploads/**/.gitkeep

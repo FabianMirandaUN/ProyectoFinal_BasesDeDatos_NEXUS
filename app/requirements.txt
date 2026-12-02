@@ -1,0 +1,8 @@
+flask>=3.0,<4
+gunicorn>=22
+psycopg[binary]>=3.2,<4
+psycopg-pool>=3.2,<4
+neo4j>=5.20,<6
+google-genai>=1.0
+pypdf>=5.0
+reportlab>=4.0

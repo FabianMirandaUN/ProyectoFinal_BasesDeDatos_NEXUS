@@ -1,0 +1,480 @@
+openapi: 3.0.3
+info:
+  title: NexusPro API
+  version: "1.0.0"
+  description: |
+    API REST de **NexusPro**, red profesional del Proyecto Final de Bases de Datos (Uninorte).
+
+    * **PostgreSQL 16** es la fuente de verdad: funciones, procedimientos, vistas y triggers.
+    * **Neo4j 5** es un modelo de lectura opcional para consultas de grafo (camino más corto).
+    * Los errores de negocio que lanza la base de datos (`RAISE EXCEPTION`) llegan como `400` con el mensaje en `error`.
+
+    Cuentas de demo: contraseña `nexus123` (admin: `admin123`).
+servers:
+  - url: /
+tags:
+  - name: Salud
+  - name: Autenticación
+  - name: Usuarios
+  - name: Empresas
+  - name: Proyectos
+  - name: Habilidades
+  - name: Vacantes
+  - name: Recomendaciones
+  - name: Grafo
+  - name: Social
+  - name: Base de datos
+components:
+  parameters:
+    Actor:
+      name: X-Actor
+      in: header
+      required: false
+      description: Id de quien hace el cambio (lo guarda la auditoría). Ej. `E5`, `U12`, `ADMIN`.
+      schema: { type: string, example: ADMIN }
+  schemas:
+    Ok:
+      type: object
+      properties:
+        ok: { type: boolean, example: true }
+        mensaje: { type: string }
+    Error:
+      type: object
+      properties:
+        ok: { type: boolean, example: false }
+        error: { type: string, example: 'La vacante "Ingeniero de Datos PostgreSQL" ya fue ocupada y está cerrada.' }
+  responses:
+    ErrorNegocio:
+      description: Regla de negocio rechazada por la base de datos
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+paths:
+  /api/salud:
+    get:
+      tags: [Salud]
+      summary: Estado de la API, PostgreSQL y Neo4j
+      responses: { '200': { description: OK } }
+  /api/seed:
+    post:
+      tags: [Salud]
+      summary: Restaurar los datos de demo (CALL sp_restaurar_datos_demo)
+      responses: { '200': { description: OK } }
+
+  /api/auth/login:
+    post:
+      tags: [Autenticación]
+      summary: Iniciar sesión (fn_autenticar + bcrypt)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                login: { type: string, example: santiago.nunez }
+                password: { type: string, example: nexus123 }
+                rol: { type: string, enum: [user, company, admin], example: user }
+      responses:
+        '200': { description: Credenciales válidas }
+        '401': { description: Usuario o contraseña incorrectos }
+  /api/auth/register:
+    post:
+      tags: [Autenticación]
+      summary: Registrar profesional o empresa (CALL sp_registrar_cuenta)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rol: { type: string, enum: [profesional, empresa], example: profesional }
+                nombre: { type: string, example: Isabella Demo }
+                username: { type: string, example: isabella.demo }
+                password: { type: string, example: nexus123 }
+                ubicacion: { type: string, example: 'Barranquilla, Colombia' }
+                rol_profesional: { type: string, example: Analista de Datos }
+      responses:
+        '200': { description: Cuenta creada }
+        '400': { $ref: '#/components/responses/ErrorNegocio' }
+
+  /api/usuarios:
+    get:
+      tags: [Usuarios]
+      summary: Listar profesionales (vista v_perfil_usuario)
+      responses: { '200': { description: OK } }
+    post:
+      tags: [Usuarios]
+      summary: Crear profesional
+      parameters: [{ $ref: '#/components/parameters/Actor' }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre: { type: string, example: Profesional de Prueba }
+                rol_profesional: { type: string, example: Backend Developer }
+                ubicacion: { type: string, example: 'Cartagena, Colombia' }
+                empresa_id: { type: string, example: E2 }
+      responses: { '201': { description: Creado } }
+  /api/usuarios/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, example: U12 } }
+    get:
+      tags: [Usuarios]
+      summary: Perfil completo con habilidades y proyectos
+      responses: { '200': { description: OK }, '404': { description: No existe } }
+    put:
+      tags: [Usuarios]
+      summary: Actualizar profesional
+      parameters: [{ $ref: '#/components/parameters/Actor' }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rol_profesional: { type: string, example: Ingeniero de Datos Junior }
+                ubicacion: { type: string, example: 'Barranquilla, Colombia' }
+      responses: { '200': { description: OK } }
+    delete:
+      tags: [Usuarios]
+      summary: Eliminar profesional (ON DELETE CASCADE)
+      parameters: [{ $ref: '#/components/parameters/Actor' }]
+      responses: { '200': { description: OK }, '404': { description: No existe } }
+
+  /api/empresas:
+    get:
+      tags: [Empresas]
+      summary: Listar empresas
+      responses: { '200': { description: OK } }
+    post:
+      tags: [Empresas]
+      summary: Crear empresa
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre: { type: string, example: Puerto Digital SAS }
+                sector: { type: string, example: Logística }
+                ubicacion: { type: string, example: 'Cartagena / Híbrido' }
+      responses: { '201': { description: Creada } }
+  /api/empresas/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, example: E5 } }
+    put:
+      tags: [Empresas]
+      summary: Actualizar empresa
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { descripcion: { type: string } } }
+      responses: { '200': { description: OK } }
+    delete:
+      tags: [Empresas]
+      summary: Eliminar empresa (borra sus vacantes en cascada)
+      responses: { '200': { description: OK } }
+
+  /api/proyectos:
+    get:
+      tags: [Proyectos]
+      summary: Listar proyectos
+      responses: { '200': { description: OK } }
+    post:
+      tags: [Proyectos]
+      summary: Crear proyecto (CALL sp_crear_proyecto → triggers de niveles)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                titulo: { type: string, example: API de Inventarios }
+                categoria: { type: string, example: Logística }
+                descripcion: { type: string, example: Proyecto creado desde Swagger }
+                creador_id: { type: string, example: U12 }
+                participantes_ids: { type: array, items: { type: string }, example: [U12, U10] }
+                habilidades_ids: { type: array, items: { type: string }, example: [H9, H10] }
+      responses:
+        '201': { description: Creado }
+        '400': { $ref: '#/components/responses/ErrorNegocio' }
+  /api/proyectos/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, example: P6 } }
+    put:
+      tags: [Proyectos]
+      summary: Editar proyecto (solo creador o admin, CALL sp_actualizar_proyecto)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                titulo: { type: string }
+                user_id: { type: string, example: U9 }
+                user_role: { type: string, example: user }
+                participantes_ids: { type: array, items: { type: string } }
+                habilidades_ids: { type: array, items: { type: string } }
+      responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/ErrorNegocio' } }
+    delete:
+      tags: [Proyectos]
+      summary: Eliminar proyecto
+      parameters:
+        - { name: user_id, in: query, schema: { type: string, example: U12 } }
+        - { name: user_role, in: query, schema: { type: string, example: admin } }
+      responses: { '200': { description: OK } }
+  /api/proyectos/{id}/participante:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, example: P6 } }
+    post:
+      tags: [Proyectos]
+      summary: Agregar colaborador (dispara trg_niveles_participante)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                usuario_id: { type: string, example: U11 }
+                rol: { type: string, example: QA }
+      responses: { '201': { description: Agregado; devuelve los niveles recalculados } }
+
+  /api/habilidades:
+    get:
+      tags: [Habilidades]
+      summary: Catálogo con demanda y uso (vista v_habilidades_demanda)
+      responses: { '200': { description: OK } }
+    post:
+      tags: [Habilidades]
+      summary: Agregar habilidad al catálogo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre: { type: string, example: Kubernetes }
+                categoria: { type: string, example: DevOps & Cloud }
+      responses: { '201': { description: Creada }, '409': { description: Ya existe } }
+
+  /api/ofertas:
+    get:
+      tags: [Vacantes]
+      summary: Listar vacantes (vista v_ofertas_detalle)
+      parameters:
+        - { name: activas, in: query, schema: { type: string, enum: ['0', '1'] } }
+      responses: { '200': { description: OK } }
+    post:
+      tags: [Vacantes]
+      summary: Publicar vacante (CALL sp_publicar_oferta)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                empresa_id: { type: string, example: E5 }
+                titulo: { type: string, example: Analista SQL }
+                modalidad: { type: string, example: Remoto }
+                salario: { type: string, example: '$5.200.000 COP' }
+                descripcion: { type: string, example: Consultas y reportes en PostgreSQL }
+                habilidades_ids: { type: array, items: { type: string }, example: [H7, H9] }
+      responses: { '201': { description: Creada } }
+  /api/ofertas/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, example: O6 } }
+    get:
+      tags: [Vacantes]
+      summary: Detalle de una vacante
+      responses: { '200': { description: OK } }
+    put:
+      tags: [Vacantes]
+      summary: Actualizar / cerrar vacante
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { activa: { type: boolean, example: false } } }
+      responses: { '200': { description: OK } }
+    delete:
+      tags: [Vacantes]
+      summary: Eliminar vacante
+      responses: { '200': { description: OK } }
+  /api/ofertas/{id}/candidatos:
+    get:
+      tags: [Vacantes]
+      summary: Ranking de candidatos (vista v_candidatos_oferta + fn_porcentaje_match + fn_puntaje_candidato)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, example: O6 } }
+      responses: { '200': { description: OK } }
+  /api/postular:
+    post:
+      tags: [Vacantes]
+      summary: Postularse (validado por trg_validar_postulacion)
+      parameters: [{ $ref: '#/components/parameters/Actor' }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                usuario_id: { type: string, example: U5 }
+                oferta_id: { type: string, example: O6 }
+      responses:
+        '200': { description: Postulación registrada }
+        '400': { $ref: '#/components/responses/ErrorNegocio' }
+    delete:
+      tags: [Vacantes]
+      summary: Retirar postulación
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                usuario_id: { type: string, example: U5 }
+                oferta_id: { type: string, example: O6 }
+      responses: { '200': { description: OK } }
+  /api/contratar:
+    post:
+      tags: [Vacantes]
+      summary: Contratar candidato (CALL sp_contratar_candidato — transacción todo o nada)
+      parameters: [{ $ref: '#/components/parameters/Actor' }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                usuario_id: { type: string, example: U12 }
+                empresa_id: { type: string, example: E5 }
+                oferta_id: { type: string, example: O6 }
+      responses:
+        '200': { description: Contratado; devuelve el cargo }
+        '400': { $ref: '#/components/responses/ErrorNegocio' }
+
+  /api/recomendaciones/usuario/{id}:
+    get:
+      tags: [Recomendaciones]
+      summary: Vacantes y contactos recomendados para un profesional
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, example: U10 } }
+      responses: { '200': { description: OK } }
+  /api/recomendaciones/oferta/{id}:
+    get:
+      tags: [Recomendaciones]
+      summary: Candidatos recomendados para una vacante
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, example: O6 } }
+      responses: { '200': { description: OK } }
+  /api/talento/top:
+    get:
+      tags: [Recomendaciones]
+      summary: Top de talento por habilidad y ciudad
+      parameters:
+        - { name: habilidad_id, in: query, schema: { type: string, example: H9 } }
+        - { name: ciudad, in: query, schema: { type: string, example: barranquilla } }
+      responses: { '200': { description: OK } }
+  /api/search:
+    get:
+      tags: [Recomendaciones]
+      summary: Buscador global sin tildes (fn_normalizar)
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, example: bogota } }
+      responses: { '200': { description: OK } }
+
+  /api/graph/shortest-path:
+    get:
+      tags: [Grafo]
+      summary: Camino más corto entre dos entidades (Neo4j o fn_ruta_mas_corta)
+      parameters:
+        - { name: from_id, in: query, schema: { type: string, example: U10 } }
+        - { name: to_id, in: query, schema: { type: string, example: E4 } }
+      responses: { '200': { description: OK } }
+  /api/usuarios/{id}/camino-conexion:
+    get:
+      tags: [Grafo]
+      summary: Grados de separación entre dos profesionales
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, example: U12 } }
+        - { name: otro_id, in: query, schema: { type: string, example: U8 } }
+      responses: { '200': { description: OK } }
+  /api/graph/estado:
+    get:
+      tags: [Grafo]
+      summary: Estado de la sincronización con Neo4j
+      responses: { '200': { description: OK } }
+  /api/graph/sincronizar:
+    post:
+      tags: [Grafo]
+      summary: Reconstruir el grafo de Neo4j desde las vistas de PostgreSQL
+      responses: { '200': { description: OK }, '503': { description: Neo4j no disponible } }
+
+  /api/conexiones/solicitar:
+    post:
+      tags: [Social]
+      summary: Enviar solicitud de conexión
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                de_id: { type: string, example: U3 }
+                para_id: { type: string, example: U12 }
+      responses: { '201': { description: Enviada } }
+  /api/conexiones/aceptar:
+    post:
+      tags: [Social]
+      summary: Aceptar solicitud (CALL sp_aceptar_conexion)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_id: { type: string, example: U12 }
+                solicitante_id: { type: string, example: U11 }
+      responses: { '200': { description: Aceptada } }
+  /api/mensajes/enviar:
+    post:
+      tags: [Social]
+      summary: Enviar mensaje (trg_mensaje_tipo decide si es directo o solicitud)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                de_id: { type: string, example: U12 }
+                para_id: { type: string, example: U9 }
+                contenido: { type: string, example: ¡Hola! }
+      responses: { '201': { description: Enviado } }
+  /api/posts:
+    get:
+      tags: [Social]
+      summary: Feed paginado
+      parameters:
+        - { name: page, in: query, schema: { type: integer, example: 1 } }
+        - { name: limit, in: query, schema: { type: integer, example: 5 } }
+      responses: { '200': { description: OK } }
+
+  /api/auditoria:
+    get:
+      tags: [Base de datos]
+      summary: Bitácora escrita por los triggers de auditoría
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, example: 10 } }
+        - { name: tabla, in: query, schema: { type: string, enum: [postulacion, oferta, empleo] } }
+      responses: { '200': { description: OK } }
+  /api/bd/objetos:
+    get:
+      tags: [Base de datos]
+      summary: Inventario de tablas, funciones, procedimientos, vistas y triggers
+      responses: { '200': { description: OK } }
+  /api/state:
+    get:
+      tags: [Base de datos]
+      summary: Estado completo que consume la interfaz web
+      responses: { '200': { description: OK } }

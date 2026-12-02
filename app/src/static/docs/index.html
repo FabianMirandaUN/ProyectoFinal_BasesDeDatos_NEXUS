@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>NexusPro API · Documentación</title>
+  <link rel="icon" type="image/png" href="/static/img/favicon.png">
+  <link rel="stylesheet" href="/static/docs/swagger-ui.css">
+  <style>body{margin:0;background:#F7F3EE} .topbar{display:none} .swagger-ui .info .title{font-family:Arial,sans-serif}</style>
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="/static/docs/swagger-ui-bundle.js"></script>
+  <script>
+    window.ui = SwaggerUIBundle({
+      url: '/static/docs/openapi.yaml',
+      dom_id: '#swagger-ui',
+      deepLinking: true,
+      docExpansion: 'list',
+      defaultModelsExpandDepth: -1,
+      tryItOutEnabled: true
+    });
+  </script>
+</body>
+</html>

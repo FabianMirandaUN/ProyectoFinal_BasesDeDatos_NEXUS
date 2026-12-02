@@ -1,0 +1,57 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box} body{margin:0;font-family:Inter,Arial,sans-serif;background:#fff;width:1600px;height:860px;position:relative;color:#0f172a}
+.box{position:absolute;border:3px solid #0f172a;border-radius:16px;background:#fff;overflow:hidden}
+.hd{color:#fff;font-weight:800;font-size:20px;padding:12px 16px;letter-spacing:.3px}
+.bd{padding:14px 18px;font-size:17px;line-height:1.45}
+.bd b{font-size:19px}
+.pill{background:#f1f5f9;border:1.5px solid #94a3b8;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:15.5px}
+.net{position:absolute;left:330px;top:24px;width:1250px;height:810px;border:4px dashed #dc2626;border-radius:24px}
+.net span{position:absolute;top:-16px;left:400px;background:#fff;padding:0 14px;color:#b91c1c;font-weight:800;font-size:22px}
+.vol{position:absolute;border:3px solid #ca8a04;background:#fef9c3;border-radius:14px;padding:10px 14px;font-size:16px;font-weight:600}
+svg{position:absolute;left:0;top:0}
+.lbl{position:absolute;font-size:16px;font-weight:700;text-align:center}
+.muted{color:#64748b;font-size:14px}
+</style></head><body>
+<div class="net"><span>RED DE DOCKER · nexus_net (docker-compose)</span></div>
+<svg width="1600" height="860">
+ <defs><marker markerUnits="userSpaceOnUse" id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#0f172a"/></marker>
+ <marker markerUnits="userSpaceOnUse" id="r" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#b91c1c"/></marker>
+ <marker markerUnits="userSpaceOnUse" id="rs" markerWidth="12" markerHeight="12" refX="2" refY="6" orient="auto"><path d="M12,0 L0,6 L12,12 z" fill="#b91c1c"/></marker>
+ <marker markerUnits="userSpaceOnUse" id="b" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#2563eb"/></marker>
+ <marker markerUnits="userSpaceOnUse" id="bs" markerWidth="12" markerHeight="12" refX="2" refY="6" orient="auto"><path d="M12,0 L0,6 L12,12 z" fill="#2563eb"/></marker></defs>
+ <line x1="290" y1="300" x2="390" y2="300" stroke="#0f172a" stroke-width="4" marker-end="url(#a)"/>
+ <line x1="842" y1="250" x2="1028" y2="250" stroke="#b91c1c" stroke-width="4" marker-end="url(#r)" marker-start="url(#rs)"/>
+ <path d="M640 460 L640 660 L1028 660" fill="none" stroke="#2563eb" stroke-width="4" stroke-dasharray="12 8" marker-end="url(#b)" marker-start="url(#bs)"/>
+ <line x1="1290" y1="440" x2="1290" y2="458" stroke="#ca8a04" stroke-width="3" stroke-dasharray="4 5"/>
+ <line x1="1290" y1="723" x2="1290" y2="760" stroke="#ca8a04" stroke-width="3" stroke-dasharray="4 5"/>
+ <line x1="520" y1="460" x2="520" y2="720" stroke="#ca8a04" stroke-width="3" stroke-dasharray="4 5"/>
+</svg>
+<div class="box" style="left:20px;top:200px;width:270px;height:200px">
+  <div class="bd" style="text-align:center;padding-top:26px"><b style="font-size:24px">CLIENTE</b><br><br>Navegador (interfaz web)<br>Swagger UI · Postman · curl</div></div>
+<div class="lbl" style="left:20px;top:420px;width:270px">→ HTTP / REST (JSON)<br><span style="font-weight:600">puerto 8000</span></div>
+<div class="box" style="left:392px;top:90px;width:450px;height:370px">
+  <div class="hd" style="background:#111827">CONTENEDOR DE APLICACIÓN · app</div>
+  <div class="bd"><b>API REST · Flask + gunicorn</b><br><span class="muted">Python 3.12 · psycopg 3 (consultas parametrizadas)</span>
+  <div class="pill">CRUD + llamadas a funciones, procedimientos y vistas</div>
+  <div class="pill">Interfaz web NexusPro (HTML + Tailwind local)</div>
+  <div class="pill">Documentación OpenAPI en /docs</div>
+  <div class="pill">Proyección del grafo hacia Neo4j</div>
+  <b>Puerto expuesto: 8000</b></div></div>
+<div class="lbl" style="left:850px;top:192px;width:170px;color:#b91c1c">TCP 5432<br><span style="font-weight:600">host = "db"</span></div>
+<div class="box" style="left:1028px;top:60px;width:525px;height:380px">
+  <div class="hd" style="background:#b91c1c">CONTENEDOR DE BASE DE DATOS · db</div>
+  <div class="bd"><b>PostgreSQL 16 — fuente de verdad</b>
+  <div class="pill">22 tablas relacionadas en 3FN</div>
+  <div class="pill">7 vistas (perfil, candidatos, demanda, grafo…)</div>
+  <div class="pill">Funciones: match, puntaje, ruta más corta, login</div>
+  <div class="pill">Procedimientos con transacción (contratar, publicar…)</div>
+  <div class="pill">Triggers: niveles, validación, auditoría, normalización</div>
+  <span class="muted">sql/01…06 montados en /docker-entrypoint-initdb.d</span></div></div>
+<div class="vol" style="left:1180px;top:458px">💾 Volumen persistente db_data</div>
+<div class="lbl" style="left:670px;top:612px;width:350px;color:#2563eb">Bolt 7687 · se sincroniza tras cada escritura</div>
+<div class="box" style="left:1028px;top:590px;width:525px;height:133px;border-color:#1e3a8a">
+  <div class="hd" style="background:#2563eb">CONTENEDOR NoSQL ADICIONAL · neo4j</div>
+  <div class="bd" style="padding-top:8px"><b>Neo4j 5 — modelo de lectura del grafo</b><br><span class="muted">shortestPath y grados de separación; si se cae, responde PostgreSQL</span></div></div>
+<div class="vol" style="left:1180px;top:760px">💾 Volumen neo4j_data</div>
+<div class="vol" style="left:430px;top:720px">💾 Volumen uploads (fotos y hojas de vida)</div>
+</body></html>

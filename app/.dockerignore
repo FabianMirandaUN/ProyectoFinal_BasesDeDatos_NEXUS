@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+src/static/uploads/avatars/*
+src/static/uploads/portfolio/*
+src/static/uploads/posts/*
+src/static/uploads/resumes/cv_*

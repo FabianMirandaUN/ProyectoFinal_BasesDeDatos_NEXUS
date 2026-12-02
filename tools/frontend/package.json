@@ -1,0 +1,17 @@
+{
+  "name": "nexuspro-frontend-build",
+  "private": true,
+  "description": "Construye los assets locales de la interfaz (Tailwind, fuentes, librerías) para que la app funcione sin internet.",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i input.css -o ../../app/src/static/vendor/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17",
+    "vis-network": "^9.1.9",
+    "lucide": "^0.460.0",
+    "@fontsource/plus-jakarta-sans": "^5.1.0",
+    "@fontsource/inter": "^5.1.0",
+    "@fontsource/outfit": "^5.1.0",
+    "swagger-ui-dist": "^5.17.14"
+  }
+}

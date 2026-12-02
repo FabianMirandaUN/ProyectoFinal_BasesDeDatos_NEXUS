@@ -1,0 +1,885 @@
+{
+  "info": {
+    "name": "NexusPro API · Proyecto Final BD",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Demo de la API. Ejecutar en orden la carpeta '1. Demo de sustentación'. Contraseña de demo: nexus123."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Demo de sustentación",
+      "item": [
+        {
+          "name": "01 Salud del sistema",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/salud",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "salud"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "02 Login de Santiago (fn_autenticar)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"santiago.nunez\",\n  \"password\": \"nexus123\",\n  \"rol\": \"user\"\n}"
+            }
+          }
+        },
+        {
+          "name": "03 Login con clave errada → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"santiago.nunez\",\n  \"password\": \"otra\"\n}"
+            }
+          }
+        },
+        {
+          "name": "04 Ranking de candidatos O6 (vista + funciones)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ofertas/O6/candidatos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ofertas",
+                "O6",
+                "candidatos"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "05 Contratar a Santiago (sp_contratar_candidato)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Actor",
+                "value": "E5"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/contratar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contratar"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"U12\",\n  \"empresa_id\": \"E5\",\n  \"oferta_id\": \"O6\"\n}"
+            }
+          }
+        },
+        {
+          "name": "06 Contratar otra vez → 400 (rollback)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Actor",
+                "value": "E5"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/contratar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contratar"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"U10\",\n  \"empresa_id\": \"E5\",\n  \"oferta_id\": \"O6\"\n}"
+            }
+          }
+        },
+        {
+          "name": "07 Postularse a vacante cerrada → 400 (trigger)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Actor",
+                "value": "U1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/postular",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "postular"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"U1\",\n  \"oferta_id\": \"O6\"\n}"
+            }
+          }
+        },
+        {
+          "name": "08 Bitácora de auditoría (trigger)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auditoria?limit=6",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auditoria"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "6"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "09 Crear proyecto (sp_crear_proyecto)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Actor",
+                "value": "U10"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/proyectos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "proyectos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"API de Inventarios\",\n  \"categoria\": \"Logística\",\n  \"descripcion\": \"Creado en vivo\",\n  \"creador_id\": \"U10\",\n  \"participantes_ids\": [\n    \"U10\",\n    \"U11\"\n  ],\n  \"habilidades_ids\": [\n    \"H9\",\n    \"H10\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "10 Perfil de Andrés: nivel recalculado (trigger)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/U10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "U10"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "11 Camino más corto U10 → E4",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/graph/shortest-path?from_id=U10&to_id=E4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "graph",
+                "shortest-path"
+              ],
+              "query": [
+                {
+                  "key": "from_id",
+                  "value": "U10"
+                },
+                {
+                  "key": "to_id",
+                  "value": "E4"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "12 Restaurar datos de demo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/seed",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seed"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. CRUD",
+      "item": [
+        {
+          "name": "Listar usuarios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Ver usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/U12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "U12"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Crear usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Actor",
+                "value": "ADMIN"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Profesional Postman\",\n  \"rol_profesional\": \"Tester\",\n  \"ubicacion\": \"Cartagena, Colombia\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Actualizar usuario",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Actor",
+                "value": "ADMIN"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/U12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "U12"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rol_profesional\": \"Ingeniero de Datos Junior\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Eliminar usuario (cambia el id)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Actor",
+                "value": "ADMIN"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/U100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "U100"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Listar empresas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/empresas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "empresas"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Crear empresa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/empresas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "empresas"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Puerto Digital SAS\",\n  \"sector\": \"Logística\",\n  \"ubicacion\": \"Cartagena / Híbrido\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Listar vacantes activas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ofertas?activas=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ofertas"
+              ],
+              "query": [
+                {
+                  "key": "activas",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Publicar vacante (sp_publicar_oferta)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Actor",
+                "value": "E5"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ofertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ofertas"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"empresa_id\": \"E5\",\n  \"titulo\": \"Analista SQL\",\n  \"modalidad\": \"Remoto\",\n  \"salario\": \"$5.200.000 COP\",\n  \"descripcion\": \"Reportes en PostgreSQL\",\n  \"habilidades_ids\": [\n    \"H7\",\n    \"H9\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Cerrar vacante",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ofertas/O100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ofertas",
+                "O100"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activa\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Eliminar vacante",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ofertas/O100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ofertas",
+                "O100"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Listar proyectos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/proyectos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "proyectos"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Agregar colaborador (trigger de niveles)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/proyectos/P6/participante",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "proyectos",
+                "P6",
+                "participante"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"U11\",\n  \"rol\": \"QA\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Catálogo de habilidades (vista)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/habilidades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "habilidades"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Red social y grafo",
+      "item": [
+        {
+          "name": "Recomendaciones para Andrés",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recomendaciones/usuario/U10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recomendaciones",
+                "usuario",
+                "U10"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Grados de separación U12 → U8",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/U12/camino-conexion?otro_id=U8",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "U12",
+                "camino-conexion"
+              ],
+              "query": [
+                {
+                  "key": "otro_id",
+                  "value": "U8"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Buscar 'bogota' (sin tilde)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/search?q=bogota",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "bogota"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Solicitar conexión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/conexiones/solicitar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "conexiones",
+                "solicitar"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"de_id\": \"U3\",\n  \"para_id\": \"U12\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Aceptar conexión (sp_aceptar_conexion)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/conexiones/aceptar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "conexiones",
+                "aceptar"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"U12\",\n  \"solicitante_id\": \"U3\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Enviar mensaje (trigger de tipo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/mensajes/enviar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mensajes",
+                "enviar"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"de_id\": \"U12\",\n  \"para_id\": \"U2\",\n  \"contenido\": \"Hola Hannah\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Estado de Neo4j",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/graph/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "graph",
+                "estado"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Sincronizar Neo4j",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/graph/sincronizar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "graph",
+                "sincronizar"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Objetos de la BD",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bd/objetos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bd",
+                "objetos"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}
